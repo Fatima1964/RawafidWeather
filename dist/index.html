@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eff8ff">
+  <meta name="description" content="Make a daily Lebanon weather report with movable weather friends at Rawafid School.">
+  <title>Weather Club | Rawafid School</title>
+  <link rel="icon" href="./assets/sunny.webp">
+  <link rel="preload" href="./assets/nunito-latin.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar"><div class="top-inner">
+    <a class="brand" href="#board" aria-label="Weather Club, weather board"><img src="./assets/sunny.webp" alt=""><span>Weather Club<small>Rawafid School</small></span></a>
+    <nav aria-label="Weather Club"><button id="board-nav" aria-current="page"><i data-icon="map"></i><span>Weather board</span></button><button id="journal-nav"><i data-icon="book"></i><span>Report journal</span></button></nav>
+  </div></header>
+  <main class="shell" id="board">
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <div class="hero-kicker"><i data-icon="radio"></i> Kindergarten reporter studio</div>
+        <h1 id="hero-heading">What’s the weather?</h1>
+        <p>Let’s give today’s weather report for Lebanon.</p>
+        <div class="date"><i data-icon="calendar"></i><time id="today"></time></div>
+      </div>
+    </section>
+    <div class="workspace">
+      <section class="panel map-card" id="map-card" aria-labelledby="map-heading">
+        <div class="panel-heading map-heading"><div class="title-line"><span class="heading-icon aqua"><i data-icon="map"></i></span><h2 id="map-heading">Lebanon weather map</h2></div><button class="icon-button" id="expand-map" title="Expand map" aria-label="Expand map" aria-expanded="false"><i data-icon="expand"></i></button></div>
+        <div class="map-window" id="map-window">
+          <div class="map-surface" id="map-surface" role="group" aria-label="Weather map of Lebanon">
+            <img class="map-art" src="./assets/lebanon.svg" alt="" draggable="false">
+            <canvas class="sea-motion" id="sea-motion" aria-hidden="true"></canvas>
+            <div class="sea-label" aria-hidden="true">Mediterranean<br>Sea</div>
+            <div class="town-layer" id="towns"></div><div class="token-layer" id="tokens"></div>
+          </div>
+          <div class="compass" aria-hidden="true"><b>N</b><svg viewBox="0 0 30 34"><path d="M15 1 24 29 15 23Z" fill="#478495"/><path d="M15 1 6 29 15 23Z" fill="#fff" stroke="#478495" stroke-width="1.3"/></svg></div>
+          <div class="token-menu" id="token-menu" hidden><strong id="token-title"></strong><button id="move-token"><i data-icon="move"></i>Move</button><button id="remove-token"><i data-icon="trash"></i>Remove</button><button class="menu-x" id="close-token" aria-label="Close symbol options"><i data-icon="x"></i></button></div>
+        </div>
+        <div class="map-foot"><span id="map-hint" role="status"><i data-icon="hand"></i><span>Drag a weather friend onto the map.</span></span><button id="undo" class="text-button" disabled><i data-icon="undo"></i>Undo</button></div>
+      </section>
+      <section class="panel palette-card" aria-labelledby="palette-heading">
+        <div class="panel-heading"><div class="title-line"><span class="heading-icon peach"><i data-icon="shapes"></i></span><h2 id="palette-heading">Weather friends</h2></div></div>
+        <p class="palette-help">Pick a friend to place on your map.</p>
+        <div class="palette" id="palette"></div>
+        <button class="primary" id="present"><i data-icon="mic"></i> Present my report</button>
+      </section>
+    </div>
+    <footer class="credits"><a href="./assets/map-sources.txt">Map sources</a></footer>
+  </main>
+  <dialog id="journal" class="dialog journal"><div class="dialog-head"><span class="heading-icon aqua"><i data-icon="book"></i></span><h2>Report journal</h2><button class="icon-button close-dialog" aria-label="Close journal"><i data-icon="x"></i></button></div><div id="journal-body"></div></dialog>
+  <dialog id="presenter" class="dialog presenter"><div class="dialog-head"><span class="dialog-kicker"><i data-icon="radio"></i> Reporter studio</span><button class="icon-button close-dialog" aria-label="Close report"><i data-icon="x"></i></button></div><div id="report-content"></div></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <noscript>Please enable JavaScript to move the weather friends.</noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

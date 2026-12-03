@@ -1,0 +1,8 @@
+Map geography and illustrated relief
+Boundary and coastline: Made with Natural Earth, 1:10m Admin 0 Countries (public domain), via https://github.com/datasets/geo-countries. Source: https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/. The shading, forests, mountains, fields and boat are illustrative.
+
+Town positions
+Tripoli, Byblos, Beirut, Sidon, Tyre, Baalbek and Zahle: GeoNames (CC BY 4.0). https://www.geonames.org/lb/largest-cities-in-lebanon.html | https://www.geonames.org/273203/byblos.html | https://www.geonames.org/277130/baalbek.html | https://www.geonames.org/266045/zahle.html | https://creativecommons.org/licenses/by/4.0/
+Rashaya: World Bank, cited town coordinates 33.50142 N 35.84488 E. https://documents1.worldbank.org/curated/en/099071823070556645/pdf/P16022301adc8405e0be620f0f606784121.pdf#page=64
+The Rawafid School marker shows the town of Rafide (Rafid) in the Rashaya district of Bekaa. Lebanon's CRDP school directory identifies the address as Al-Qalaa Street, Rafid. https://www.crdp.org/school-guide-details/الروافد
+Rafide village point: © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/node/6221866151 | https://www.openstreetmap.org/copyright . This is a village-level marker.
