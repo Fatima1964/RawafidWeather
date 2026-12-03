@@ -2,7 +2,7 @@
 
 A kindergarten weather board for Lebanon. Children drag a weather friend or select one and tap a town. Placed friends can be moved, removed, or replaced. Undo reverses the most recent change.
 
-Present my report builds a speaking card for each weather observation. Save today's report keeps one report per Beirut calendar day in the journal. Drafts and saved reports use the current browser's local storage. Weather observations are entered by the class.
+Students select Record my report and allow microphone access, then describe the weather while moving symbols on the map. Stop recording lets them listen, record again, or save. Each saved take and its final map observations form a separate journal entry under the Beirut calendar date. Microphone recordings use IndexedDB on the classroom device. Existing map-only reports remain readable. Microphone access requires HTTPS or localhost.
 
 Serve the dist directory using any static server. For example, run `python3 -m http.server 8000 --directory dist` from this repository. The Netlify publish directory is set to dist.
 

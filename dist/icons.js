@@ -5,6 +5,7 @@ const shapes = {
   calendar: '<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3v4m9-4v4m-13 3h17m-12.5 4h1m4 0h1m-6 3h1"/>',
   radio: '<circle cx="12" cy="12" r="2"/><path d="M7.3 7.4a6.6 6.6 0 0 0 0 9.2m9.4-9.2a6.6 6.6 0 0 1 0 9.2M4.2 4.4a10.8 10.8 0 0 0 0 15.2m15.6-15.2a10.8 10.8 0 0 1 0 15.2"/>',
   mic: '<rect x="8" y="2.5" width="8" height="13" rx="4"/><path d="M5 11.5a7 7 0 0 0 14 0m-7 7v3M9 22h6"/>',
+  stop: '<rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor" stroke="none"/>',
   expand: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
   shrink: '<path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/>',
   shapes: '<circle cx="7" cy="8" r="4"/><rect x="11" y="12" width="9" height="9" rx="2" transform="rotate(-8 15 17)"/><path d="m15 6 3-4 3 4z"/>',

@@ -143,3 +143,20 @@ dialog::backdrop{background:#1234488a}
 .token[data-place=school]{transform:translate(-65%,-88%)}
 .credits{padding:12px 5px 0;text-align:right}
 .credits a{font-size:.76rem;color:#586e7b;text-decoration:underline;text-underline-offset:2px}
+.recorder-bar{margin:0 12px 10px;padding:9px 10px;background:#f1f8f8;border:1px solid #d5e7e7;border-radius:14px}
+.recorder-row,.record-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.record-button{min-height:44px;line-height:1.15;padding:9px 15px;flex:none}
+.record-button.on-air{background:#a93042;border-color:#8c2638;box-shadow:0 3px 0 #702031}
+.recorder-bar.is-live{background:#fff4f1;border-color:#efd4cb}
+.record-timer{font-weight:950;font-variant-numeric:tabular-nums;color:#8d2938}
+#record-status{font-size:.89rem;font-weight:750;color:#395768;flex:1 1 150px}
+.record-review{margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.record-review audio,.saved-audio{max-width:100%;width:100%;height:42px}
+.record-actions{gap:8px}
+.record-actions .secondary{font-size:.92rem;padding:8px 13px}
+.record-actions a{color:#155d69;font-weight:800}
+.journal-observations{line-height:1.5;padding-left:24px;font-weight:750}
+.saved-report h3{margin:5px 0 9px}
+.saved-report p{margin:5px 0 12px;color:var(--muted)}
+.map-card.expanded .map-window{min-height:0;flex:1 1 auto}
+@media(max-width:700px){.recorder-bar{margin:0 8px 8px;padding:6px 8px}.record-button{padding:7px 10px;font-size:.93rem}.recorder-row{gap:7px}.map-card.expanded .record-review{max-height:125px;overflow-y:auto}.map-card.expanded .map-window{flex:0 1 auto}}

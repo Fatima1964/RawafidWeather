@@ -1,3 +1,5 @@
+import {attachRecorder,elapsedLabel} from './recorder.js';
+import {listRecordings,readRecording} from './recording-store.js';
 import { icon, fillIcons } from './icons.js';
 import { land, animateSea } from './motion.js';
 import { kinds, towns, titleCase, dayKey, fullDate, validItems, applyPlacement, reportSentence } from './board-model.js';
@@ -7,7 +9,7 @@ const surface=$('map-surface'), mapWindow=$('map-window'), tokens=$('tokens');
 const journal=$('journal'), presenter=$('presenter'), palette=$('palette');
 const draftPrefix='rawafid-weather.draft.v1.', reportPrefix='rawafid-weather.report.v1.';
 let day=dayKey(), items=[], history=[], selected=null, menuId=null, gesture=null;
-let slides=null, slide=0, toastTimer, storageFailed=false, lastTouchClick=0;
+let toastTimer, storageFailed=false, lastTouchClick=0;
 fillIcons();
 
 function toast(message) {
@@ -34,10 +36,10 @@ function hint(message) {
 function syncDay() {
   const next=dayKey();
   if(day!==next) {
+    recorder.endDay();
     day=next;items=load(draftPrefix+day);history=[];
     dismissSelection();
     renderBoard();
-    if(presenter.open && slides?.editing) presenter.close();
     if(journal.open) renderJournal();
   }
   if($('today').dateTime!==day) {
@@ -231,79 +233,98 @@ function activateNav(showJournal) {
   $('board-nav').toggleAttribute('aria-current',!showJournal);
   $(showJournal?'journal-nav':'board-nav').setAttribute('aria-current','page');
 }
-function closeSpeech() { window.speechSynthesis?.cancel(); }
 function closeModal(dialog) { if(dialog.open) dialog.close(); }
 document.querySelectorAll('.close-dialog').forEach(button=>button.onclick=()=>button.closest('dialog').close());
 [journal,presenter].forEach(dialog=>dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom) dialog.close();}}));
-journal.addEventListener('close',()=>activateNav(false));presenter.addEventListener('close',closeSpeech);
-$('board-nav').onclick=()=>{closeModal(journal);closeModal(presenter);document.querySelector('.map-heading').scrollIntoView({block:'nearest'});};
-$('journal-nav').onclick=()=>{syncDay();renderJournal();activateNav(true);journal.showModal();};
-function buttonLabel(action,label,glyph,cls='secondary') {
-  const b=document.createElement('button');b.className=cls;b.type='button';
-  b.innerHTML=icon(glyph);b.append(document.createTextNode(label));b.onclick=action;return b;
+journal.addEventListener('close',()=>activateNav(false));
+let playbackURL=null,viewGeneration=0,journalGeneration=0;
+function releasePlayback() {
+  const player=$('report-content').querySelector('audio');
+  if(player) {player.pause();player.removeAttribute('src');player.load();}
+  if(playbackURL) URL.revokeObjectURL(playbackURL);
+  playbackURL=null;
 }
-function renderJournal() {
-  const host=$('journal-body');host.replaceChildren();
-  let days=[];
-  try {days=Object.keys(localStorage).filter(k=>k.startsWith(reportPrefix)).map(k=>k.slice(reportPrefix.length)).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&load(reportPrefix+k).length).sort().reverse();} catch {storageError();}
-  if(!days.length) {
-    host.innerHTML='<div class="journal-empty"><img src="./assets/cloudy.webp" alt=""><h3>Your first weather report</h3><p>Place weather friends on the map. Choose “Present my report” to read and save your report here.</p></div>';
-    host.firstElementChild.append(buttonLabel(()=>journal.close(),'Back to my board','map'));return;
+presenter.addEventListener('close',()=>{viewGeneration++;releasePlayback();});
+$('board-nav').onclick=()=>{closeModal(journal);closeModal(presenter);document.querySelector('.map-heading').scrollIntoView({block:'nearest'});};
+$('journal-nav').onclick=()=>{syncDay();activateNav(true);journal.showModal();renderJournal();};
+
+const clockFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Beirut',hour:'numeric',minute:'2-digit',hour12:true});
+function openJournal() {closeModal(presenter);$('journal-nav').click();}
+function reportEntry(report) {
+  const button=document.createElement('button');button.className='journal-entry';
+  button.append(friendImage(report.items[0]?.kind||'sunny'));
+  const text=document.createElement('span'),date=document.createElement('b'),detail=document.createElement('small');
+  date.textContent=fullDate(report.day);
+  detail.textContent=report.id?'Voice report · '+clockFormat.format(report.startedAt)+' · '+elapsedLabel(report.duration):'Weather map · '+report.items.length+' weather '+(report.items.length===1?'friend':'friends');
+  text.append(date,detail);button.append(text);button.insertAdjacentHTML('beforeend',icon('right'));
+  button.onclick=()=>{journal.close();showSavedReport(report);};
+  return button;
+}
+async function renderJournal() {
+  const host=$('journal-body'),generation=++journalGeneration;
+  const reports=[];
+  let failed=false;
+  try {
+    for(const k of Object.keys(localStorage)) {
+      if(!k.startsWith(reportPrefix)) continue;
+      const key=k.slice(reportPrefix.length),observations=load(k);
+      if(/^\d{4}-\d{2}-\d{2}$/.test(key)&&observations.length) reports.push({day:key,items:observations});
+    }
+  } catch {failed=true;}
+  try {reports.push(...await listRecordings());} catch {failed=true;}
+  if(generation!==journalGeneration||!journal.open) return;
+  reports.sort((a,b)=>b.day.localeCompare(a.day)||(b.startedAt||0)-(a.startedAt||0));
+  host.replaceChildren();
+  if(failed) {
+    const warning=document.createElement('p');warning.className='journal-info';warning.textContent='Some saved reports could not be opened on this device.';host.append(warning);
+  }
+  if(!reports.length) {
+    const empty=document.createElement('div');empty.className='journal-empty';
+    empty.innerHTML='<img src="./assets/cloudy.webp" alt=""><h3>Your first weather report</h3><p>Choose “Record my report” on the map. Tell us what you see, then stop and save your voice.</p>';
+    const back=document.createElement('button');back.className='secondary';back.textContent='Back to my board';back.onclick=()=>journal.close();
+    empty.append(back);host.append(empty);return;
   }
   const intro=document.createElement('p');intro.className='journal-info';intro.textContent='Your class reports on this device.';
-  const list=document.createElement('div');list.className='journal-list';host.append(intro,list);
-  days.forEach(key=>{
-    const report=load(reportPrefix+key);
-    const b=document.createElement('button');b.className='journal-entry';b.append(friendImage(report[0].kind));
-    const text=document.createElement('span'),date=document.createElement('b'),count=document.createElement('small');
-    date.textContent=fullDate(key);count.textContent=report.length+' weather '+(report.length===1?'friend':'friends');
-    text.append(date,count);b.append(text);b.insertAdjacentHTML('beforeend',icon('right'));
-    b.onclick=()=>{journal.close();openReport(report,key,false);};list.append(b);
-  });
+  const list=document.createElement('div');list.className='journal-list';
+  for(const report of reports) list.append(reportEntry(report));
+  host.append(intro,list);
 }
-function openReport(entries,key,editing) {
-  slides={items:entries.map(i=>({...i})),day:key,editing};slide=0;
-  drawSlide();presenter.showModal();
-}
-$('present').onclick=()=>{syncDay();openReport(items,day,true);};
-function drawSlide() {
-  closeSpeech();
-  const host=$('report-content');host.replaceChildren();
-  if(!slides.items.length) {
-    host.innerHTML='<div class="journal-empty"><img src="./assets/sunny.webp" alt=""><h2>Pick your first weather friend</h2><p>Choose a friend, then tap a town on the map to begin your report.</p></div>';
-    host.firstElementChild.append(buttonLabel(()=>{presenter.close();palette.querySelector('button').focus();},'Choose a weather friend','shapes','primary'));return;
+async function showSavedReport(report) {
+  releasePlayback();
+  const generation=++viewGeneration,host=$('report-content');host.replaceChildren();
+  const body=document.createElement('div');body.className='saved-report';
+  const title=document.createElement('h3');title.textContent=fullDate(report.day);body.append(title);
+  if(report.id) {
+    const time=document.createElement('p');time.textContent='Voice report · '+clockFormat.format(report.startedAt)+' · '+elapsedLabel(report.duration);body.append(time);
   }
-  const item=slides.items[slide],card=document.createElement('div');card.className='report-card';
-  const dateline=document.createElement('p');dateline.textContent=fullDate(slides.day);
-  const line=document.createElement('h2');line.textContent=reportSentence(item);
-  card.append(dateline,friendImage(item.kind),line);
-  if('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
-    const read=buttonLabel(()=>{
-      closeSpeech();const utterance=new SpeechSynthesisUtterance(line.textContent);
-      utterance.lang='en-US';utterance.rate=.82;
-      utterance.onerror=e=>{if(!['interrupted','canceled'].includes(e.error)) toast('Audio is unavailable on this device. Read the line together.');};
-      window.speechSynthesis.speak(utterance);
-    },'Hear the sentence','sound','speak');card.append(read);
+  const audioSpace=document.createElement('div');body.append(audioSpace);
+  if(report.items.length) {
+    const list=document.createElement('ul');list.className='journal-observations';
+    report.items.forEach(item=>{const li=document.createElement('li');li.textContent=reportSentence(item);list.append(li);});
+    body.append(list);
   }
-  host.append(card);
-  if(slides.items.length>1) {
-    const pager=document.createElement('div');pager.className='pager';
-    const prev=buttonLabel(()=>{slide--;drawSlide();},'','left','');
-    const next=buttonLabel(()=>{slide++;drawSlide();},'','right','');
-    prev.ariaLabel='Previous weather friend';next.ariaLabel='Next weather friend';
-    prev.disabled=slide===0;next.disabled=slide===slides.items.length-1;
-    pager.append(prev,document.createTextNode((slide+1)+' of '+slides.items.length),next);host.append(pager);
+  const back=document.createElement('button');back.className='secondary';back.textContent='Back to journal';back.onclick=openJournal;
+  body.append(back);host.append(body);presenter.showModal();
+  if(!report.id) return;
+  audioSpace.textContent='Loading your recording…';
+  try {
+    const blob=await readRecording(report.id);
+    if(!presenter.open||generation!==viewGeneration) return;
+    if(!blob?.size) throw new Error('Audio missing');
+    playbackURL=URL.createObjectURL(blob);
+    const audio=document.createElement('audio');audio.controls=true;audio.className='saved-audio';audio.src=playbackURL;
+    audio.setAttribute('aria-label','Play saved weather report');
+    audioSpace.replaceChildren(audio);
+  } catch {
+    if(presenter.open&&generation===viewGeneration) audioSpace.textContent='This recording could not be played on this device.';
   }
-  const actions=document.createElement('div');actions.className='report-actions';
-  if(slides.editing) actions.append(buttonLabel(()=>{
-    syncDay();
-    if(!presenter.open||slides.day!==day) return;
-    if(save(reportPrefix+slides.day,slides.items)) {presenter.close();toast('Today’s report is saved in your journal.');}
-  },'Save today’s report','save','primary'));
-  else actions.append(buttonLabel(()=>{presenter.close();$('journal-nav').click();},'Back to journal','book','secondary'));
-  host.append(actions);
 }
 
+const recorder=attachRecorder({
+  snapshot:()=>({day,items:items.map(item=>({...item}))}),
+  onBusy:busy=>{$('journal-nav').disabled=busy;},
+  onSaved:()=>{if(journal.open) renderJournal();}
+});
 const mini=document.createElement('div');mini.id='mini-palette';mini.hidden=true;mini.setAttribute('aria-label','Weather friends');
 $('map-card').insertBefore(mini,document.querySelector('.map-foot'));
 paintPalette(palette);paintPalette(mini,true);paintTowns();

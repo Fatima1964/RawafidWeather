@@ -27,6 +27,13 @@
     <div class="workspace">
       <section class="panel map-card" id="map-card" aria-labelledby="map-heading">
         <div class="panel-heading map-heading"><div class="title-line"><span class="heading-icon aqua"><i data-icon="map"></i></span><h2 id="map-heading">Lebanon weather map</h2></div><button class="icon-button" id="expand-map" title="Expand map" aria-label="Expand map" aria-expanded="false"><i data-icon="expand"></i></button></div>
+        <div class="recorder-bar" id="recorder-bar" aria-label="Student microphone">
+          <div class="recorder-row"><button class="primary record-button" id="record-button" type="button"><i data-icon="mic"></i> Record my report</button><span id="record-timer" class="record-timer" aria-label="Recording time" hidden>0:00</span><p id="record-status" role="status" hidden></p></div>
+          <div id="record-review" class="record-review" hidden>
+            <audio id="draft-audio" controls preload="metadata" aria-label="Listen to your weather recording"></audio>
+            <div class="record-actions"><button type="button" class="secondary" id="save-recording"><i data-icon="save"></i> Save recording</button><button type="button" class="text-button" id="discard-recording">Discard take</button><a id="download-recording" hidden>Download audio</a></div>
+          </div>
+        </div>
         <div class="map-window" id="map-window">
           <div class="map-surface" id="map-surface" role="group" aria-label="Weather map of Lebanon">
             <img class="map-art" src="./assets/lebanon.svg" alt="" draggable="false">
@@ -43,7 +50,6 @@
         <div class="panel-heading"><div class="title-line"><span class="heading-icon peach"><i data-icon="shapes"></i></span><h2 id="palette-heading">Weather friends</h2></div></div>
         <p class="palette-help">Pick a friend to place on your map.</p>
         <div class="palette" id="palette"></div>
-        <button class="primary" id="present"><i data-icon="mic"></i> Present my report</button>
       </section>
     </div>
     <footer class="credits"><a href="./assets/map-sources.txt">Map sources</a></footer>
